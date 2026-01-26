@@ -26,6 +26,102 @@ class TrendHunter:
         if not self.brave_api_key:
             logger.warning("BRAVE_API_KEYが設定されていません。モックモードで動作します。")
     
+    def check_abstraction(self, theme: str) -> Tuple[bool, List[str]]:
+        """
+        テーマの抽象度を判定し、抽象的な場合は具体化候補を生成
+        
+        Args:
+            theme: 調査テーマ
+            
+        Returns:
+            (is_abstract: bool, direction_candidates: List[str]) のタプル
+            is_abstractがTrueの場合、direction_candidatesに具体化候補が含まれる
+        """
+        prompt = f"""
+あなたは優秀なWebメディア編集長です。
+与えられたテーマについて、記事を作成する際の異なる方向性（切り口）を複数提案してください。
+
+テーマ: {theme}
+
+【方向性候補生成のガイドライン】
+- テーマから連想される、異なる方向性の記事テーマを3〜5個生成してください
+- 各候補は、具体的な記事の切り口（タイトル案のようなもの）として表現してください
+- ユーザーが選択できるように、明確に異なる方向性を提案してください
+- 例：「50代が見るべき邦画DVD」→「感動する邦画DVD」「懐かしい名作邦画DVD」「最新の邦画DVD」「アクション・サスペンス邦画DVD」など
+- 例：「知多半島」→「観光スポット・日帰り旅行」「グルメ・ランチ」「イベント・体験」など
+
+【重要なポイント】
+- テーマが具体的に見えても、ユーザーがどの方向性で記事を作成したいかは選択できるべきです
+- 「最新が見たいのか、懐かしいのが見たいのか、感動的なのを見たいのか」など、異なる視点から方向性を提案してください
+
+以下の形式で出力してください：
+【方向性候補】
+1. [記事テーマのタイトル案]
+   [簡単な説明]
+2. [記事テーマのタイトル案]
+   [簡単な説明]
+3. [記事テーマのタイトル案]
+   [簡単な説明]
+...
+"""
+        
+        try:
+            response = self.client.models.generate_content(
+                model=self.model_name,
+                contents=prompt
+            )
+            
+            text = self._extract_text_from_response(response)
+            if not text:
+                logger.warning("抽象度判定のレスポンスからテキストを抽出できませんでした")
+                # デフォルト: 具体的と判定
+                return False, []
+            
+            # 方向性候補を抽出（常に候補を生成する）
+            direction_candidates = []
+            
+            lines = text.split('\n')
+            in_candidates_section = False
+            
+            for line in lines:
+                line = line.strip()
+                
+                # 方向性候補セクションを検出
+                if '【方向性候補】' in line or '【具体化候補】' in line:
+                    in_candidates_section = True
+                    continue
+                
+                if in_candidates_section and line:
+                    if line.startswith(('1.', '2.', '3.', '4.', '5.', '6.', '7.', '8.', '9.', '10.')):
+                        # 番号付きリストから候補を抽出
+                        candidate = line.split('.', 1)[1].strip().strip('（）()')
+                        if candidate:
+                            direction_candidates.append(candidate)
+                    elif line and not line.startswith('【') and len(line) > 3:
+                        # 説明行も候補として追加（最初の行がタイトル、次の行が説明）
+                        if direction_candidates and len(direction_candidates[-1]) < 50:
+                            # 前の候補が短い場合は説明として追加
+                            direction_candidates[-1] += "\n" + line
+                        elif not line.startswith(('【', '例：', '例:', 'テーマ：', 'テーマ:')):
+                            # 新しい候補として追加（ただし、セクション見出しや例は除外）
+                            direction_candidates.append(line)
+            
+            # 候補が見つからない場合でも、テーマをそのまま候補として返す
+            if not direction_candidates:
+                logger.warning("方向性候補が見つかりませんでした。テーマをそのまま候補として使用します。")
+                direction_candidates = [theme]
+            
+            # 常に抽象的と判定（候補を表示するため）
+            is_abstract = True
+            
+            logger.info(f"方向性候補生成完了: 候補数: {len(direction_candidates)}")
+            return is_abstract, direction_candidates
+            
+        except Exception as e:
+            logger.error(f"抽象度判定エラー: {e}")
+            # エラー時は具体的と判定
+            return False, []
+    
     def search_trends(self, theme: str, count: int = 10) -> Dict[str, Any]:
         """
         Brave Search APIを使用してトレンドを調査
@@ -61,8 +157,8 @@ class TrendHunter:
             }
             params = {
                 "q": theme,
-                "count": count,
-                "freshness": "pw"  # 過去1週間
+                "count": count
+                # freshnessパラメータを削除（デフォルトで最新情報が優先される）
             }
             
             # リトライロジック（429エラー対策）
@@ -112,20 +208,33 @@ class TrendHunter:
             # エラー時は空の結果を返す（モックデータは返さない）
             return {"web": {"results": []}}
     
-    def analyze_theme_and_generate_trend_keywords(self, theme: str) -> Tuple[str, List[str]]:
+    def analyze_theme_and_generate_trend_keywords(self, theme: str, direction: str = None) -> Tuple[str, List[str]]:
         """
         テーマを分析して、トレンド調査用のキーワードを生成
         
         Args:
             theme: 調査テーマ
+            direction: 選択された方向性（オプション）
             
         Returns:
             (分析結果（文字列）, トレンド検索キーワードのリスト) のタプル
         """
+        direction_section = ""
+        if direction:
+            direction_section = f"""
+
+【選択された方向性】
+{direction}
+
+この方向性に基づいて、より具体的で効果的な検索キーワードを生成してください。
+方向性に含まれるキーワード（例：「最新」「話題」「近年公開」「社会派」「隠れた名作」など）を検索キーワードに反映させてください。
+"""
+        
         prompt = f"""
 あなたは優秀なトレンドリサーチャーです。以下のテーマを分析して、**記事を書く上でのトレンドを掴むための検索キーワード**を生成してください。
 
 テーマ: {theme}
+{direction_section}
 
 【分析のポイント】
 1. テーマに含まれる要素を分解してください（例：「アラフィフ夫婦の知多半島日帰りツアー」→「アラフィフ」「夫婦」「知多半島」「日帰りツアー」）
@@ -135,13 +244,18 @@ class TrendHunter:
 【検索キーワード生成のガイドライン】
 - テーマに含まれる地域名（例：「知多市」「金山」「知多半島」など）がある場合は必ず含める
 - テーマの条件や対象（例：「1500円以内」「アラフィフ」「ランチ」「日帰りツアー」など）を含める
+- **方向性が指定されている場合**: 方向性に含まれるキーワード（例：「最新」「話題」「近年公開」「社会派」「隠れた名作」「刺激」「斬新な表現」など）を検索キーワードに反映させてください。方向性の意図を理解し、それに合った具体的な検索キーワードを生成してください。
 - テーマの種類を分析し、その種類に適した検索語（「おすすめ」「比較」「レビュー」「人気」「ランキング」など）を組み合わせる
+- **最新情報を重視**: 商品、サービス、作品などのテーマの場合、「最新」「2026年」「新作」「ニューリリース」などのキーワードを含めるキーワードを必ず1つ以上生成してください
+- **バランスの取れたキーワード**: 「名作」「おすすめ」だけでなく、「最新」「2026年」「新作」「話題」なども含めて、古い情報だけでなく新しい情報も検索できるようにしてください
 - **検索キーワードは簡潔に、3〜5語程度に収める**（長すぎるキーワードは検索結果が少なくなる可能性があります）
 - **検索キーワードは3つ程度に絞る**（レート制限を避けるため）
 - 最も重要で、検索結果が得られやすいキーワードを優先的に生成する
 - 地域名がある場合は「地域名 + テーマの対象 + 検索語」の形式で生成
 - 地域名がない場合は「テーマの対象 + 検索語」の形式で生成
-- 例：「知多半島 日帰りツアー」「知多半島 観光 おすすめ」「知多半島 グルメ」など（簡潔なキーワードを優先）
+- 例（商品・作品系、方向性「最新＆話題」がある場合）：「アラフィフ 邦画 DVD 最新 話題作」「アラフィフ 邦画 DVD 近年公開 社会派」「アラフィフ 邦画 DVD 2026 新作」など
+- 例（商品・作品系、方向性なし）：「50代 邦画 DVD 最新 2026」「50代 邦画 DVD おすすめ」「50代 邦画 DVD 新作」など
+- 例（地域系）：「知多半島 日帰りツアー」「知多半島 観光 おすすめ」「知多半島 グルメ」など（簡潔なキーワードを優先）
 
 以下の形式で出力してください：
 【分析結果】
@@ -283,19 +397,23 @@ class TrendHunter:
             logger.error(f"店舗検索キーワード生成エラー: {e}")
             return [theme]
     
-    def generate_report(self, theme: str) -> Tuple[str, str]:
+    def generate_report(self, theme: str, direction: str = None) -> Tuple[str, str]:
         """
         トレンド調査結果からレポートを生成
         
         Args:
             theme: 調査テーマ
+            direction: 選択された方向性（オプション）
             
         Returns:
             (トレンド調査レポート（文字列）, 検索結果の生データ（文字列）) のタプル
         """
         # 第1段階: テーマを分析して検索キーワードを生成
-        analysis_result, search_keywords = self.analyze_theme_and_generate_trend_keywords(theme)
+        # directionパラメータが渡されている場合は、それを考慮してキーワードを生成
+        analysis_result, search_keywords = self.analyze_theme_and_generate_trend_keywords(theme, direction=direction)
         logger.info(f"テーマ分析完了: {len(search_keywords)}個のキーワードを生成: {search_keywords}")
+        if direction:
+            logger.info(f"方向性を考慮したキーワード生成: {direction[:50]}...")
         
         # 第2段階: 生成されたキーワードで検索を実行（複数のキーワードで検索）
         all_search_results = []
@@ -339,10 +457,10 @@ class TrendHunter:
 - テーマに含まれる地域名や条件に合致しない検索結果がある場合は、その旨を記載するだけで、テーマに関連する情報は必ず含めてください
 
 【調査のポイント】
-1. **トレンド性**: このテーマに関連するトレンドや傾向は何か。検索結果から読み取れる話題や人気の傾向を分析してください。
+1. **トレンド性**: このテーマに関連するトレンドや傾向は何か。検索結果から読み取れる話題や人気の傾向を分析してください。**特に最新の情報（2026年、2025年など）を重視してください。**
 2. **課題（Pain）**: このテーマに関して、人々は具体的に何に困っているか。検索結果から読み取れる課題や悩みを分析してください。
 3. **検索意図**: 読者はどのような情報を求めて検索しているか。検索結果から読み取れる検索意図を分析してください。
-4. **具体的な情報**: 検索結果に含まれる具体的な情報（商品名、サービス名、店名、企業名、URL、住所、電話番号など）を抽出してください。
+4. **具体的な情報**: 検索結果に含まれる具体的な情報（商品名、サービス名、店名、企業名、URL、住所、電話番号など）を抽出してください。**商品や作品の場合、公開年やリリース年が新しいもの（2020年以降、特に2024年、2025年、2026年）を優先的に含めてください。古い情報（1950年代、1960年代など）だけでなく、新しい情報も必ず含めてください。**
 
 【重要な注意事項】
 - 検索結果に含まれる具体的な情報（商品名、サービス名、店名、企業名、URL、住所、電話番号など）は、そのまま正確に記載してください。

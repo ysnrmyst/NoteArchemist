@@ -10,6 +10,8 @@ const markdownPreview = document.getElementById('markdownPreview');
 // 現在のデータを保持
 let currentStructureData = null;
 let currentArticleData = null;
+let currentTheme = null;
+let selectedDirection = null;
 
 // エージェントカードとステータス要素
 const agents = {
@@ -55,6 +57,82 @@ function escapeHtml(text) {
     return div.innerHTML;
 }
 
+// 抽象度判定と具体化候補の表示
+async function checkAbstractionAndShowDirections(theme) {
+    try {
+        const response = await fetch('/api/check-abstraction', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ theme: theme })
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || '抽象度判定に失敗しました');
+        }
+
+        const data = await response.json();
+        
+        if (data.is_abstract && data.direction_candidates && data.direction_candidates.length > 0) {
+            // 抽象的なテーマの場合、方向性選択画面を表示
+            showDirectionSelection(theme, data.direction_candidates);
+            return true; // 方向性選択が必要
+        } else {
+            // 具体的なテーマの場合、そのまま構成案生成に進む
+            return false; // 方向性選択不要
+        }
+    } catch (error) {
+        console.error('抽象度判定エラー:', error);
+        // エラー時はそのまま構成案生成に進む
+        return false;
+    }
+}
+
+// 方向性選択画面を表示
+function showDirectionSelection(theme, candidates) {
+    const directionSection = document.getElementById('directionSelectionSection');
+    const themeDisplay = document.getElementById('themeDisplay');
+    const candidatesContainer = document.getElementById('directionCandidates');
+    const confirmBtn = document.getElementById('confirmDirectionBtn');
+    
+    currentTheme = theme;
+    themeDisplay.textContent = theme;
+    
+    // 候補をクリア
+    candidatesContainer.innerHTML = '';
+    
+    // 候補を表示
+    candidates.forEach((candidate, index) => {
+        const candidateDiv = document.createElement('div');
+        candidateDiv.className = 'direction-candidate';
+        candidateDiv.innerHTML = `
+            <input type="radio" name="direction" id="direction${index}" value="${index}" />
+            <label for="direction${index}">
+                <strong>${candidate.split('\n')[0]}</strong>
+                ${candidate.split('\n').slice(1).join('<br>')}
+            </label>
+        `;
+        candidatesContainer.appendChild(candidateDiv);
+    });
+    
+    // ラジオボタンの変更を監視
+    const radioButtons = candidatesContainer.querySelectorAll('input[name="direction"]');
+    radioButtons.forEach(radio => {
+        radio.addEventListener('change', () => {
+            if (radio.checked) {
+                selectedDirection = candidates[parseInt(radio.value)];
+                confirmBtn.style.display = 'inline-block';
+            }
+        });
+    });
+    
+    // セクションを表示
+    directionSection.style.display = 'block';
+    directionSection.scrollIntoView({ behavior: 'smooth' });
+}
+
 // 構成案生成のメイン関数
 async function generateStructure() {
     const theme = themeInput.value.trim();
@@ -71,6 +149,7 @@ async function generateStructure() {
     // 結果セクションを非表示
     structureSection.style.display = 'none';
     resultSection.style.display = 'none';
+    document.getElementById('directionSelectionSection').style.display = 'none';
 
     // すべてのエージェントをリセット
     Object.keys(agents).forEach(key => {
@@ -78,16 +157,45 @@ async function generateStructure() {
     });
 
     try {
+        // Phase 1: 抽象度判定と方向性選択
+        const needsDirectionSelection = await checkAbstractionAndShowDirections(theme);
+        
+        if (needsDirectionSelection) {
+            // 方向性選択が必要な場合、ユーザーの選択を待つ
+            generateStructureBtn.disabled = false;
+            generateStructureBtn.textContent = '構成案を生成';
+            return; // ユーザーが方向性を選択するまで待機
+        }
+        
+        // 方向性選択が不要な場合、または選択済みの場合、構成案生成に進む
+        await proceedWithStructureGeneration(theme, selectedDirection);
+        
+    } catch (error) {
+        console.error('構成案生成エラー:', error);
+        alert('構成案の生成に失敗しました: ' + error.message);
+        generateStructureBtn.disabled = false;
+        generateStructureBtn.textContent = '構成案を生成';
+    }
+}
+
+// 構成案生成を実行（方向性選択後または具体的なテーマの場合）
+async function proceedWithStructureGeneration(theme, direction = null) {
+    try {
         // Agent A: Trend Hunter
         updateAgentStatus('trend', '処理中', 'リサーチを開始しています...');
         
         // API呼び出し
+        const requestBody = { theme: theme };
+        if (direction) {
+            requestBody.direction = direction;
+        }
+        
         const response = await fetch('/api/generate-structure', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify({ theme: theme })
+            body: JSON.stringify(requestBody)
         });
 
         if (!response.ok) {
@@ -104,6 +212,10 @@ async function generateStructure() {
         
         // Trend Hunterの結果を表示
         updateAgentStatus('trend', '完了', data.trend_report);
+        
+        // ボタンを再有効化
+        generateStructureBtn.disabled = false;
+        generateStructureBtn.textContent = '構成案を生成';
 
         // Agent B: The Editor
         await delay(500);
@@ -130,6 +242,10 @@ async function generateStructure() {
         
         // 構成案を表示
         displayStructure(currentStructureData);
+        
+        // 方向性選択セクションを非表示
+        document.getElementById('directionSelectionSection').style.display = 'none';
+        selectedDirection = null; // リセット
 
     } catch (error) {
         console.error('エラーが発生しました:', error);
@@ -345,6 +461,38 @@ async function copyMarkdownToClipboard() {
 generateStructureBtn.addEventListener('click', generateStructure);
 
 writeArticleBtn.addEventListener('click', writeArticle);
+
+// 方向性選択の決定ボタン
+const confirmDirectionBtn = document.getElementById('confirmDirectionBtn');
+if (confirmDirectionBtn) {
+    confirmDirectionBtn.addEventListener('click', async () => {
+        if (selectedDirection && currentTheme) {
+            // 方向性が選択されたら、構成案生成に進む
+            generateStructureBtn.disabled = true;
+            generateStructureBtn.textContent = '生成中...';
+            
+            // 方向性選択セクションを非表示
+            document.getElementById('directionSelectionSection').style.display = 'none';
+            
+            // 構成案生成を実行
+            await proceedWithStructureGeneration(currentTheme, selectedDirection);
+        } else {
+            alert('方向性を選択してください');
+        }
+    });
+}
+
+// 方向性選択のキャンセルボタン
+const cancelDirectionBtn = document.getElementById('cancelDirectionBtn');
+if (cancelDirectionBtn) {
+    cancelDirectionBtn.addEventListener('click', () => {
+        document.getElementById('directionSelectionSection').style.display = 'none';
+        selectedDirection = null;
+        currentTheme = null;
+        generateStructureBtn.disabled = false;
+        generateStructureBtn.textContent = '構成案を生成';
+    });
+}
 
 themeInput.addEventListener('keypress', (e) => {
     if (e.key === 'Enter' && !generateStructureBtn.disabled) {

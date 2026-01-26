@@ -82,9 +82,9 @@ def healthz():
     return jsonify({"status": "ok", "project_id": _project_id})
 
 
-@app.post("/api/generate-structure")
-def generate_structure():
-    """記事構成案生成のメインエンドポイント"""
+@app.post("/api/check-abstraction")
+def check_abstraction():
+    """テーマの抽象度を判定し、抽象的な場合は具体化候補を返す"""
     if not _client:
         return jsonify({"error": "Vertex AI クライアントが初期化されていません。PROJECT_ID環境変数を設定してください。"}), 500
     
@@ -95,12 +95,44 @@ def generate_structure():
         if not theme:
             return jsonify({"error": "theme is required"}), 400
         
-        logger.info(f"構成案生成開始: {theme}")
+        logger.info(f"抽象度判定開始: {theme}")
+        
+        # TrendHunterで抽象度判定
+        brave_api_key = os.environ.get("BRAVE_API_KEY")
+        trend_hunter = TrendHunter(_client, brave_api_key)
+        is_abstract, direction_candidates = trend_hunter.check_abstraction(theme)
+        
+        return jsonify({
+            "is_abstract": is_abstract,
+            "direction_candidates": direction_candidates if is_abstract else []
+        })
+        
+    except Exception as e:
+        logger.exception("Abstraction check error")
+        return jsonify({"error": str(e)}), 500
+
+
+@app.post("/api/generate-structure")
+def generate_structure():
+    """記事構成案生成のメインエンドポイント"""
+    if not _client:
+        return jsonify({"error": "Vertex AI クライアントが初期化されていません。PROJECT_ID環境変数を設定してください。"}), 500
+    
+    try:
+        data = request.get_json()
+        theme = data.get("theme")
+        direction = data.get("direction")  # Phase 1: 方向性選択（Phase 2で活用予定）
+        
+        if not theme:
+            return jsonify({"error": "theme is required"}), 400
+        
+        logger.info(f"構成案生成開始: {theme}" + (f" (方向性: {direction})" if direction else ""))
         
         # Agent A: TrendHunter
         brave_api_key = os.environ.get("BRAVE_API_KEY")
         trend_hunter = TrendHunter(_client, brave_api_key)
-        trend_report, search_results_raw = trend_hunter.generate_report(theme)
+        # 方向性が選択されている場合は、それを検索キーワード生成に反映
+        trend_report, search_results_raw = trend_hunter.generate_report(theme, direction=direction)
         
         logger.info("TrendHunter完了")
         

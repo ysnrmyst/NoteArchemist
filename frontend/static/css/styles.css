@@ -113,6 +113,73 @@ h2 {
     margin-bottom: 40px;
 }
 
+.direction-selection-section {
+    background: var(--color-bg-secondary);
+    padding: 30px;
+    border-radius: 15px;
+    margin-bottom: 40px;
+}
+
+.direction-description {
+    margin-bottom: 20px;
+    color: var(--color-text-secondary);
+    font-size: 0.95rem;
+}
+
+.direction-description span {
+    font-weight: bold;
+    color: var(--color-text-primary);
+}
+
+.direction-candidates {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.direction-candidate {
+    background: var(--color-bg-primary);
+    border: 2px solid var(--color-border-primary);
+    border-radius: 10px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.direction-candidate:hover {
+    border-color: var(--color-primary);
+    box-shadow: var(--shadow-sm);
+}
+
+.direction-candidate input[type="radio"] {
+    margin-right: 10px;
+    cursor: pointer;
+}
+
+.direction-candidate input[type="radio"]:checked + label {
+    color: var(--color-primary);
+    font-weight: bold;
+}
+
+.direction-candidate:has(input[type="radio"]:checked) {
+    border-color: var(--color-primary);
+    background: var(--color-primary-light);
+    box-shadow: var(--shadow-primary);
+}
+
+.direction-candidate label {
+    cursor: pointer;
+    display: block;
+    line-height: 1.6;
+}
+
+.direction-candidate label strong {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 1.05rem;
+}
+
 .input-group {
     display: flex;
     gap: 15px;

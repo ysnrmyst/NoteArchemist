@@ -23,6 +23,19 @@
                 </div>
             </section>
 
+            <!-- 抽象度判定と具体化候補選択セクション（Phase 1） -->
+            <section class="direction-selection-section" id="directionSelectionSection" style="display: none;">
+                <h2>記事の方向性を選択</h2>
+                <p class="direction-description">テーマ「<span id="themeDisplay"></span>」について、どの方向性で記事を作成しますか？</p>
+                <div class="direction-candidates" id="directionCandidates">
+                    <!-- 候補がここに動的に追加されます -->
+                </div>
+                <div class="input-group">
+                    <button id="confirmDirectionBtn" class="btn-primary" style="display: none;">決定</button>
+                    <button id="cancelDirectionBtn" class="btn-secondary">キャンセル</button>
+                </div>
+            </section>
+
             <!-- エージェントフロー表示 -->
             <section class="flow-section">
                 <h2>エージェントフロー</h2>
