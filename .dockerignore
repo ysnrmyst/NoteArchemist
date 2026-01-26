@@ -1,0 +1,108 @@
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# Documentation
+docs/
+README.md
+*.md
+
+# Virtual Environment
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+*.env
+*.env.local
+*.env.*.local
+
+# Shell scripts (環境変数設定ファイルなど)
+*.sh
+config/*.sh
+config/*.ps1
+
+# Logs
+*.log
+logs/
+backend/logs/
+**/logs/
+*.log.*
+
+# Google Cloud credentials (should not be in Docker image)
+*.json
+*-key.json
+.gcloud/
+credentials.json
+service-account-key.json
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.backup
+
+# Test files
+test/
+tests/
+*_test.py
+test_*.py
+
+# Coverage reports
+htmlcov/
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+.pytest_cache/
+
+# Development scripts
+run.bat
+run.sh
+moc/
+
+# Config files (environment-specific)
+config/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# Include prompts directory (even if gitignored)
+!backend/prompts/
+!backend/prompts/X_Note_Strategy.txt

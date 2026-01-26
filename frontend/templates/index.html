@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NoteAlchemist - 自律型Note編集部</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>✨ NoteAlchemist</h1>
+            <p class="subtitle">Gemini 3.0 Flash駆動の自律型Note編集部 (Team ScenePrompter)</p>
+        </header>
+
+        <main>
+            <!-- 入力セクション -->
+            <section class="input-section">
+                <h2>記事テーマを入力</h2>
+                <div class="input-group">
+                    <input type="text" id="themeInput" placeholder="例: AIエージェントの最新トレンド" />
+                    <button id="generateStructureBtn" class="btn-primary">構成案を生成</button>
+                </div>
+            </section>
+
+            <!-- エージェントフロー表示 -->
+            <section class="flow-section">
+                <h2>エージェントフロー</h2>
+                <div class="agent-flow">
+                    <!-- Agent A: Trend Hunter -->
+                    <div class="agent-card" id="agent-trend">
+                        <div class="agent-header">
+                            <span class="agent-icon">🔍</span>
+                            <h3>Trend Hunter</h3>
+                            <span class="status-badge" id="status-trend">待機中</span>
+                        </div>
+                        <div class="agent-description">
+                            <p>検索トレンドから「読者の悩み」を特定する</p>
+                        </div>
+                        <div class="agent-output" id="output-trend">
+                            <p class="placeholder">リサーチ結果がここに表示されます...</p>
+                        </div>
+                    </div>
+
+                    <div class="flow-arrow">↓</div>
+
+                    <!-- Agent B: The Editor -->
+                    <div class="agent-card" id="agent-editor">
+                        <div class="agent-header">
+                            <span class="agent-icon">✍️</span>
+                            <h3>The Editor</h3>
+                            <span class="status-badge" id="status-editor">待機中</span>
+                        </div>
+                        <div class="agent-description">
+                            <p>攻略ノウハウに基づき、売れる記事構成案を作成し、執筆プロンプトと画像編集プロンプト（シーン変更）をJSON形式で生成する</p>
+                        </div>
+                        <div class="agent-output" id="output-editor">
+                            <p class="placeholder">記事構成案と制作指示書（JSON）がここに表示されます...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 構成案表示 -->
+            <section class="structure-section" id="structureSection" style="display: none;">
+                <div class="result-header">
+                    <h2>生成された構成案</h2>
+                    <button id="writeArticleBtn" class="btn-primary">この構成案で記事を執筆</button>
+                </div>
+                <div class="structure-preview">
+                    <div class="structure-item">
+                        <h3>タイトル案（選択してください）</h3>
+                        <div id="titleOptions"></div>
+                    </div>
+                    <div class="structure-item">
+                        <h3>記事構成（編集可能）</h3>
+                        <textarea id="articleStructure" class="markdown-textarea" rows="15"></textarea>
+                    </div>
+                    <div class="structure-item">
+                        <h3>執筆プロンプト（編集可能）</h3>
+                        <textarea id="writingPrompt" class="markdown-textarea" rows="10"></textarea>
+                    </div>
+                    <div class="structure-item">
+                        <h3>画像編集プロンプト（シーン変更・編集可能）</h3>
+                        <textarea id="scenePrompt" class="markdown-textarea" rows="5"></textarea>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 最終結果表示（記事執筆後） -->
+            <section class="result-section" id="resultSection" style="display: none;">
+                <div class="result-header">
+                    <h2>生成された記事</h2>
+                    <button id="copyMarkdownBtn" class="btn-copy">📋 Markdown形式でコピー</button>
+                </div>
+                <div class="article-preview">
+                    <div class="article-header">
+                        <h3 id="articleTitle"></h3>
+                        <div class="article-meta">
+                            <span id="articleDate"></span>
+                        </div>
+                    </div>
+                    <div class="article-content" id="articleContent"></div>
+                </div>
+                <!-- Markdownプレビュー -->
+                <div class="markdown-preview-section">
+                    <h3>Markdown形式プレビュー</h3>
+                    <textarea id="markdownPreview" readonly class="markdown-textarea"></textarea>
+                </div>
+                <!-- 画像編集プロンプト -->
+                <div class="markdown-preview-section">
+                    <h3>画像編集プロンプト（シーン変更）</h3>
+                    <textarea id="finalScenePrompt" readonly class="markdown-textarea" rows="3"></textarea>
+                    <p style="margin-top: 10px; color: var(--color-text-secondary); font-size: 0.9em;">
+                        このプロンプトを画像生成AI（例: Midjourney、DALL-E、Stable Diffusion）で使用して、記事用の画像を生成できます。
+                    </p>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Powered by Gemini 3.0 Flash & Vertex AI</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

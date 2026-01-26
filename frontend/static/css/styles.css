@@ -1,0 +1,531 @@
+/* ============================================
+   カラーパレット（CSS変数）
+   ここで色を一元管理します
+   ============================================ */
+:root {
+    /* プライマリカラー */
+    --color-primary: #667eea;
+    --color-primary-dark: #764ba2;
+    --color-primary-light: #f0f4ff;
+    
+    /* セカンダリカラー */
+    --color-secondary: #764ba2;
+    
+    /* アクセントカラー */
+    --color-accent: #667eea;
+    
+    /* ステータスカラー */
+    --color-success: #4caf50;
+    --color-success-dark: #45a049;
+    --color-success-light: #f1f8f4;
+    --color-warning: #ff9800;
+    --color-info: #2196f3;
+    --color-error: #f44336;
+    
+    /* テキストカラー */
+    --color-text-primary: #333;
+    --color-text-secondary: #666;
+    --color-text-tertiary: #999;
+    --color-text-inverse: #ffffff;
+    
+    /* 背景カラー */
+    --color-bg-primary: #ffffff;
+    --color-bg-secondary: #f8f9fa;
+    --color-bg-tertiary: #fafafa;
+    
+    /* ボーダーカラー */
+    --color-border-primary: #e0e0e0;
+    --color-border-secondary: #ddd;
+    
+    /* シャドウ */
+    --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.1);
+    --shadow-md: 0 5px 15px rgba(0, 0, 0, 0.2);
+    --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.3);
+    --shadow-primary: 0 5px 20px rgba(102, 126, 234, 0.3);
+    --shadow-success: 0 4px 12px rgba(76, 175, 80, 0.4);
+}
+
+/* リセットとベーススタイル */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+    background: var(--color-bg-primary);
+    min-height: 100vh;
+    padding: 20px;
+    color: var(--color-text-primary);
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    background: var(--color-bg-primary);
+    border-radius: 20px;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+}
+
+/* ヘッダー */
+header {
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+    color: var(--color-text-inverse);
+    padding: 40px;
+    text-align: center;
+}
+
+header h1 {
+    font-size: 2em;
+    margin-bottom: 10px;
+    font-weight: 700;
+}
+
+.subtitle {
+    font-size: 1.1em;
+    opacity: 0.9;
+}
+
+/* メインコンテンツ */
+main {
+    padding: 40px;
+}
+
+section {
+    margin-bottom: 40px;
+}
+
+h2 {
+    font-size: 1.5em;
+    margin-bottom: 20px;
+    color: var(--color-text-primary);
+    border-bottom: 3px solid var(--color-primary);
+    padding-bottom: 10px;
+}
+
+/* 入力セクション */
+.input-section {
+    background: var(--color-bg-secondary);
+    padding: 30px;
+    border-radius: 15px;
+    margin-bottom: 40px;
+}
+
+.input-group {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+}
+
+#themeInput {
+    flex: 1;
+    padding: 15px 20px;
+    font-size: 1.1em;
+    border: 2px solid var(--color-border-secondary);
+    border-radius: 10px;
+    transition: border-color 0.3s;
+}
+
+#themeInput:focus {
+    outline: none;
+    border-color: var(--color-primary);
+}
+
+.btn-primary {
+    padding: 15px 30px;
+    font-size: 1.1em;
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+    color: var(--color-text-inverse);
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-primary);
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+}
+
+.btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* エージェントフロー */
+.flow-section {
+    margin-bottom: 40px;
+}
+
+.agent-flow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+.agent-card {
+    width: 100%;
+    background: var(--color-bg-primary);
+    border: 2px solid var(--color-border-primary);
+    border-radius: 15px;
+    padding: 25px;
+    transition: all 0.3s;
+    box-shadow: var(--shadow-sm);
+}
+
+.agent-card.active {
+    border-color: var(--color-primary);
+    box-shadow: var(--shadow-primary);
+    background: var(--color-primary-light);
+}
+
+.agent-card.completed {
+    border-color: var(--color-success);
+    background: var(--color-success-light);
+}
+
+.agent-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.agent-icon {
+    font-size: 2em;
+}
+
+.agent-header h3 {
+    flex: 1;
+    font-size: 1.3em;
+    color: var(--color-text-primary);
+}
+
+.status-badge {
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 0.9em;
+    font-weight: 600;
+    background: var(--color-border-primary);
+    color: var(--color-text-secondary);
+}
+
+.status-badge.waiting {
+    background: var(--color-border-primary);
+    color: var(--color-text-secondary);
+}
+
+.status-badge.processing {
+    background: var(--color-warning);
+    color: var(--color-text-inverse);
+    animation: pulse 1.5s infinite;
+}
+
+.status-badge.completed {
+    background: var(--color-success);
+    color: var(--color-text-inverse);
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.7;
+    }
+}
+
+.agent-description {
+    margin-bottom: 15px;
+    color: var(--color-text-secondary);
+    font-size: 0.95em;
+}
+
+.agent-output {
+    background: var(--color-bg-primary);
+    border: 1px solid var(--color-border-primary);
+    border-radius: 10px;
+    padding: 15px;
+    min-height: 100px;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.agent-output .placeholder {
+    color: var(--color-text-tertiary);
+    font-style: italic;
+}
+
+.agent-output pre {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    font-family: inherit;
+    font-size: 0.9em;
+    line-height: 1.6;
+}
+
+.flow-arrow {
+    font-size: 2em;
+    color: var(--color-primary);
+    font-weight: bold;
+}
+
+/* 構成案セクション */
+.structure-section {
+    background: var(--color-bg-secondary);
+    padding: 30px;
+    border-radius: 15px;
+    margin-top: 40px;
+}
+
+.structure-preview {
+    background: var(--color-bg-primary);
+    border-radius: 10px;
+    padding: 30px;
+    box-shadow: var(--shadow-sm);
+}
+
+.structure-item {
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--color-border-primary);
+}
+
+.structure-item:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+.structure-item h3 {
+    font-size: 1.1em;
+    color: var(--color-primary);
+    margin-bottom: 15px;
+}
+
+.structure-item h4 {
+    font-size: 1em;
+    color: var(--color-text-primary);
+    margin-top: 15px;
+    margin-bottom: 10px;
+}
+
+.structure-item ul {
+    margin-left: 20px;
+    line-height: 1.8;
+}
+
+.structure-item li {
+    margin-bottom: 8px;
+}
+
+/* 結果セクション */
+.result-section {
+    background: var(--color-bg-secondary);
+    padding: 30px;
+    border-radius: 15px;
+    margin-top: 40px;
+}
+
+.result-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.btn-copy {
+    padding: 12px 25px;
+    font-size: 1em;
+    background: var(--color-success);
+    color: var(--color-text-inverse);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-copy:hover {
+    background: var(--color-success-dark);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-success);
+}
+
+.btn-copy:active {
+    transform: translateY(0);
+}
+
+.btn-copy.copied {
+    background: var(--color-info);
+    animation: copiedPulse 0.5s;
+}
+
+@keyframes copiedPulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+.markdown-preview-section {
+    margin-top: 30px;
+    padding-top: 30px;
+    border-top: 2px solid var(--color-border-primary);
+}
+
+.markdown-preview-section h3 {
+    font-size: 1.1em;
+    margin-bottom: 15px;
+    color: var(--color-primary);
+}
+
+.markdown-textarea {
+    width: 100%;
+    min-height: 400px;
+    padding: 20px;
+    font-family: 'Courier New', Consolas, monospace;
+    font-size: 0.9em;
+    line-height: 1.6;
+    border: 2px solid var(--color-border-primary);
+    border-radius: 10px;
+    background: var(--color-bg-tertiary);
+    resize: vertical;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+
+.markdown-textarea:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    background: var(--color-bg-primary);
+}
+
+.article-preview {
+    background: var(--color-bg-primary);
+    border-radius: 10px;
+    padding: 30px;
+    box-shadow: var(--shadow-sm);
+}
+
+.article-header {
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid var(--color-border-primary);
+}
+
+.article-header h3 {
+    font-size: 1.8em;
+    color: var(--color-text-primary);
+    margin-bottom: 10px;
+}
+
+.article-meta {
+    color: var(--color-text-secondary);
+    font-size: 0.9em;
+}
+
+.article-image {
+    margin: 20px 0;
+    text-align: center;
+}
+
+.article-image img {
+    max-width: 100%;
+    border-radius: 10px;
+    box-shadow: var(--shadow-md);
+}
+
+.article-content {
+    line-height: 1.8;
+    color: var(--color-text-primary);
+    font-size: 1.05em;
+}
+
+.article-content h4 {
+    margin-top: 30px;
+    margin-bottom: 15px;
+    color: var(--color-primary);
+    font-size: 1.1em;
+}
+
+.article-content p {
+    margin-bottom: 15px;
+}
+
+.article-content ul, .article-content ol {
+    margin-left: 30px;
+    margin-bottom: 15px;
+}
+
+/* フッター */
+footer {
+    background: var(--color-bg-secondary);
+    padding: 20px;
+    text-align: center;
+    color: var(--color-text-secondary);
+    font-size: 0.9em;
+}
+
+/* レスポンシブデザイン */
+@media (max-width: 768px) {
+    header h1 {
+        font-size: 1.8em;
+    }
+
+    main {
+        padding: 20px;
+    }
+
+    .input-group {
+        flex-direction: column;
+    }
+
+    #themeInput {
+        width: 100%;
+    }
+
+    .btn-primary {
+        width: 100%;
+    }
+
+    .agent-card {
+        padding: 20px;
+    }
+
+    .agent-header {
+        flex-wrap: wrap;
+    }
+}
+
+/* ローディングアニメーション */
+.loading {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid var(--color-bg-tertiary);
+    border-top: 3px solid var(--color-primary);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-left: 10px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}

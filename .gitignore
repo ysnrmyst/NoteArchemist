@@ -1,0 +1,144 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environment
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+*.env
+*.env.local
+*.env.*.local
+
+# Shell scripts (環境変数設定ファイルなど)
+# 注意: run.shは含める（!run.shで除外から除外）
+*.sh
+!run.sh
+config/*.sh
+# 環境変数設定ファイル（APIキーなど機密情報を含む）
+config/set_env.sh
+config/set_env.ps1
+deploy.sh
+
+# Logs
+*.log
+logs/
+backend/logs/
+**/logs/
+*.log.*
+
+# Google Cloud credentials
+*.json
+*-key.json
+.gcloud/
+.gcloud/notealchemist-key.json
+credentials.json
+service-account-key.json
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.backup
+
+# Coverage reports
+htmlcov/
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+.pytest_cache/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# pyenv
+.python-version
+
+# Celery
+celerybeat-schedule
+celerybeat.pid
+
+# SageMath parsed files
+*.sage.py
+
+# Spyder project settings
+.spyderproject
+.spyproject
+
+# Rope project settings
+.ropeproject
+
+# mkdocs documentation
+/site
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre type checker
+.pyre/
+
+# Project specific
+moc/
+*.bat
+run.bat
+
+# Documentation
+docs/
+
+# Secret files (秘伝の書)
+backend/prompts/X_Note_Strategy.txt
+prompts/X_Note_Strategy.txt
+**/X_Note_Strategy.txt
